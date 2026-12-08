@@ -2,7 +2,7 @@
 //  AppDelegate.swift
 //  ARLipStickOnLips
 //
-//  Created by MI-161 on 14/03/24.
+//  Created by Piyush Selarka on 14/03/24.
 //
 
 import UIKit

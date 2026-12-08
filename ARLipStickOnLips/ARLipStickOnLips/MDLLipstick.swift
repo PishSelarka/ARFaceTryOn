@@ -2,7 +2,7 @@
 //  MDLLipstick.swift
 //  ARLipStickOnLips
 //
-//  Created by MI-161 on 18/03/24.
+//  Created by Piyush Selarka on 18/03/24.
 //
 
 import Foundation
@@ -11,9 +11,6 @@ import UIKit
 struct ListLipstick: Decodable {
     let lipsticks: [Lipstick]
 }
-
-
-
 
 struct Lipstick: Decodable {
     let color: String
@@ -42,9 +39,8 @@ extension UIColor {
         var hexSanitized = hex.trimmingCharacters(in: .whitespacesAndNewlines)
         hexSanitized = hexSanitized.replacingOccurrences(of: "#", with: "")
         
-        var rgb: UInt64 = 0
-        
-        guard Scanner(string: hexSanitized).scanHexInt64(&rgb) else {
+        // Scanner.scanHexInt64(_:) is deprecated; parse the hex string directly.
+        guard hexSanitized.count == 6, let rgb = UInt64(hexSanitized, radix: 16) else {
             return nil
         }
         

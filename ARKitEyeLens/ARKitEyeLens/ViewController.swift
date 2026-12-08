@@ -2,7 +2,7 @@
 //  ViewController.swift
 //  ARKitEyeLens
 //
-//  Created by MI-161 on 13/03/24.
+//  Created by Piyush Selarka on 13/03/24.
 //
 
 import UIKit
@@ -20,15 +20,20 @@ class ViewController: UIViewController {
     private let faceTrackingConfiguration = ARFaceTrackingConfiguration()
     var lensImage: String = "lens0" {
         didSet {
-            rightEyeNode?.geometry?.firstMaterial?.diffuse.contents = lensImage
-            leftEyeNode?.geometry?.firstMaterial?.diffuse.contents = lensImage
+            let image = UIImage(named: lensImage)
+            rightEyeNode?.geometry?.firstMaterial?.diffuse.contents = image
+            leftEyeNode?.geometry?.firstMaterial?.diffuse.contents = image
         }
     }
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        guard ARFaceTrackingConfiguration.isSupported else { fatalError("A TrueDepth camera is required") }
+        // Show a message instead of crashing on devices without a TrueDepth camera.
+        guard ARFaceTrackingConfiguration.isSupported else {
+            showUnsupportedMessage()
+            return
+        }
         /// Set sceneView delegate
         sceneView.delegate = self
         setupCollectionView()
@@ -36,7 +41,8 @@ class ViewController: UIViewController {
     }
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        sceneView.session.run(faceTrackingConfiguration)
+        guard ARFaceTrackingConfiguration.isSupported else { return }
+        sceneView.session.run(faceTrackingConfiguration, options: [.resetTracking, .removeExistingAnchors])
     }
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
@@ -47,8 +53,21 @@ class ViewController: UIViewController {
         collectionView.delegate = self
         collectionView.dataSource = self
         collectionView.collectionViewLayout = createCollectionViewLayout()
-        collectionView.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "cell")
-    
+    }
+
+    private func showUnsupportedMessage() {
+        let label = UILabel()
+        label.text = "Eye lens try-on needs an iPhone with Face ID (TrueDepth camera)."
+        label.numberOfLines = 0
+        label.textAlignment = .center
+        label.textColor = .white
+        label.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(label)
+        NSLayoutConstraint.activate([
+            label.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            label.leadingAnchor.constraint(equalTo: view.layoutMarginsGuide.leadingAnchor),
+            label.trailingAnchor.constraint(equalTo: view.layoutMarginsGuide.trailingAnchor),
+        ])
     }
 }
 extension ViewController: ARSCNViewDelegate {
@@ -63,8 +82,9 @@ extension ViewController: ARSCNViewDelegate {
         node.geometry?.firstMaterial?.colorBufferWriteMask = []
 
         /// Create eye ImageNodes
-        rightEyeNode = ImageNode(width: 0.015, height: 0.015, image: #imageLiteral(resourceName: lensImage))
-        leftEyeNode = ImageNode(width: 0.015, height: 0.015, image: #imageLiteral(resourceName: lensImage))
+        let image = UIImage(named: lensImage)
+        rightEyeNode = ImageNode(width: 0.015, height: 0.015, image: image)
+        leftEyeNode = ImageNode(width: 0.015, height: 0.015, image: image)
 
         /// Change the origin of the eye nodes
         rightEyeNode?.pivot = SCNMatrix4MakeTranslation(0, 0, -0.01)
@@ -125,7 +145,7 @@ extension ViewController: UICollectionViewDelegate,UICollectionViewDataSource, U
                         widthDimension: .fractionalWidth(1),
                         heightDimension: .absolute(70)
                     ),
-                    subitem: item,
+                    repeatingSubitem: item,
                     count: 5
                 )
                 group.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)

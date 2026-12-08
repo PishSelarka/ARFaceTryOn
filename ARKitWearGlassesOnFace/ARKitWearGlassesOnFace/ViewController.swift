@@ -2,7 +2,7 @@
 //  ViewController.swift
 //  ARKitWearGlassesOnFace
 //
-//  Created by MI-161 on 01/03/24.
+//  Created by Piyush Selarka on 01/03/24.
 //
 
 import UIKit
@@ -11,10 +11,6 @@ import ARKit
 private let glassplaneWidth: CGFloat = 0.13
 private let glassplaneHeight: CGFloat = 0.06
 private let glassnodeYPosition: Float = 0.022
-
-//private let lipsplaneWidth: CGFloat = 0.063
-//private let lipsplaneHeight: CGFloat = 0.028
-//private let lipsnodeYPosition: Float = -0.037
 
 private let minPositionDistance: Float = 0.0025
 private let minScaling: CGFloat = 0.025
@@ -43,11 +39,13 @@ class ViewController: UIViewController {
     
     private let glassesPlane = SCNPlane(width: glassplaneWidth, height: glassplaneHeight)
     private let glassesNode = SCNNode()
-    private let lipsNode = SCNNode()
+    /// Last blink and brow state, so a gesture fires once when it starts, not on every frame it's held.
+    private var lastBlinkStatus: BlinkStatus = .none
+    private var wasBrowRaised = false
     
     private var scaling: CGFloat = 1
     
-    private var isCollecionOpened = false {
+    private var isCollectionOpened = false {
         didSet {
             updateCollectionPosition()
         }
@@ -74,10 +72,12 @@ class ViewController: UIViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
+        guard ARFaceTrackingConfiguration.isSupported else { return }
+
         let configuration = ARFaceTrackingConfiguration()
         configuration.isLightEstimationEnabled = true
-        configuration.maximumNumberOfTrackedFaces = 10
+        // One glasses node can only be on one face at a time.
+        configuration.maximumNumberOfTrackedFaces = 1
         sceneView.session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
     }
     
@@ -102,9 +102,9 @@ class ViewController: UIViewController {
     }
     
     private func updateCollectionPosition() {
-        collectionBottomConstraint.constant = isCollecionOpened ? 0 : -glassesView.bounds.size.height
+        collectionBottomConstraint.constant = isCollectionOpened ? 0 : -glassesView.bounds.size.height
         UIView.animate(withDuration: 0.25) {
-            self.calibrationButton.alpha = self.isCollecionOpened ? 0 : 1
+            self.calibrationButton.alpha = self.isCollectionOpened ? 0 : 1
             self.view.layoutIfNeeded()
         }
     }
@@ -127,10 +127,10 @@ class ViewController: UIViewController {
 // MARK: - ARSCNViewDelegate
 extension ViewController: ARSCNViewDelegate {
     func renderer(_ renderer: SCNSceneRenderer, nodeFor anchor: ARAnchor) -> SCNNode? {
-        guard let device = sceneView.device else {
+        guard anchor is ARFaceAnchor, let device = sceneView.device else {
             return nil
         }
-        
+
         let faceGeometry = ARSCNFaceGeometry(device: device)
         let faceNode = SCNNode(geometry: faceGeometry)
         faceNode.geometry?.firstMaterial?.transparency = 0
@@ -150,34 +150,39 @@ extension ViewController: ARSCNViewDelegate {
             return
         }
         
-        if let browInnerUp = faceAnchor.blendShapes[.browInnerUp] as? Float, browInnerUp > 0.7 {
-            print(browInnerUp)
+        // Raise your eyebrows to get a random pair of glasses (once per raise, not every frame).
+        let browRaised = (faceAnchor.blendShapes[.browInnerUp]?.floatValue ?? 0) > 0.7
+        if browRaised && !wasBrowRaised {
             updateGlasses(with: Int.random(in: 0..<glassesCount))
         }
- 
-        var blinkStatus:BlinkStatus = .none
-        // check blink status
-        // the values are mirrored, .eyeBlinkLeft is referred to the right eye
-        if let leftEyeBlink = faceAnchor.blendShapes[.eyeBlinkLeft] as? Float {
-            if leftEyeBlink > 0.6 {
-                blinkStatus = .rightEye
-            }
+        wasBrowRaised = browRaised
+
+        var blinkStatus: BlinkStatus = .none
+        // The values are mirrored: .eyeBlinkLeft is the user's right eye.
+        if (faceAnchor.blendShapes[.eyeBlinkLeft]?.floatValue ?? 0) > 0.6 {
+            blinkStatus = .rightEye
         }
-        if let rightEyeBlink = faceAnchor.blendShapes[.eyeBlinkRight] as? Float {
-            if rightEyeBlink > 0.6 {
-                blinkStatus = blinkStatus == .rightEye ? .bothEyes : .leftEye
-            }
+        if (faceAnchor.blendShapes[.eyeBlinkRight]?.floatValue ?? 0) > 0.6 {
+            blinkStatus = blinkStatus == .rightEye ? .bothEyes : .leftEye
         }
-    
+
+        // Only react when a wink starts; holding an eye closed used to toggle the panel every frame.
+        let previousBlinkStatus = lastBlinkStatus
+        lastBlinkStatus = blinkStatus
+        guard blinkStatus != previousBlinkStatus else {
+            faceGeometry.update(from: faceAnchor.geometry)
+            return
+        }
+
         if blinkStatus == .leftEye {
             DispatchQueue.main.async {
                 self.isCalibrationOpened = false
-                self.isCollecionOpened = !self.isCollecionOpened
+                self.isCollectionOpened = !self.isCollectionOpened
                 
             }
         } else if blinkStatus == .rightEye {
             DispatchQueue.main.async {
-                self.isCollecionOpened = false
+                self.isCollectionOpened = false
                 self.isCalibrationOpened = !self.isCalibrationOpened
             }
         }
@@ -209,7 +214,7 @@ extension ViewController: UICollectionViewDataSource, UICollectionViewDelegate {
 extension ViewController {
     
     @IBAction func collectionDidTap(_ sender: UIButton) {
-        isCollecionOpened = !isCollecionOpened
+        isCollectionOpened = !isCollectionOpened
     }
     
     @IBAction func calibrationDidTap(_ sender: UIButton) {
@@ -217,7 +222,7 @@ extension ViewController {
     }
     
     @IBAction func sceneViewDidTap(_ sender: UITapGestureRecognizer) {
-        isCollecionOpened = false
+        isCollectionOpened = false
         isCalibrationOpened = false
     }
     

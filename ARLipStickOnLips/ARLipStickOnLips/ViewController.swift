@@ -2,7 +2,7 @@
 //  ViewController.swift
 //  ARLipStickOnLips
 //
-//  Created by MI-161 on 14/03/24.
+//  Created by Piyush Selarka on 14/03/24.
 //
 
 import UIKit
@@ -45,10 +45,12 @@ class ViewController: UIViewController {
     }
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        
+        guard ARFaceTrackingConfiguration.isSupported else { return }
+
         let configuration = ARFaceTrackingConfiguration()
         configuration.isLightEstimationEnabled = true
-        configuration.maximumNumberOfTrackedFaces = 10
+        // The app keeps one face mask, so track one face.
+        configuration.maximumNumberOfTrackedFaces = 1
         sceneView.session.run(configuration, options: [.resetTracking, .removeExistingAnchors])
     }
     
@@ -63,14 +65,15 @@ class ViewController: UIViewController {
 // MARK: - ARSCNViewDelegate
 extension ViewController: ARSCNViewDelegate {
     func renderer(_ renderer: SCNSceneRenderer, nodeFor anchor: ARAnchor) -> SCNNode? {
-        guard let device = sceneView.device else {
+        guard anchor is ARFaceAnchor,
+              let device = sceneView.device,
+              let faceGeometry = ARSCNFaceGeometry(device: device) else {
             return nil
         }
-        
-        let faceGeometry = ARSCNFaceGeometry(device: device)
-        let material = faceGeometry?.firstMaterial!
+
+        let material = faceGeometry.firstMaterial
         // Shape of lips
-        material?.diffuse.contents = #imageLiteral(resourceName: "wireframeTexture")
+        material?.diffuse.contents = UIImage(named: "wireframeTexture")
         // Lipstick color
         material?.multiply.contents = lipstickColor
         // More realistic
@@ -105,7 +108,6 @@ extension ViewController: UICollectionViewDelegate,UICollectionViewDataSource, U
         return cell
     }
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
-        print(lipsticks[indexPath.row].color)
         lipstickColor = UIColor(hex: lipsticks[indexPath.row].color) ?? .red
     }
     
@@ -127,7 +129,7 @@ extension ViewController: UICollectionViewDelegate,UICollectionViewDataSource, U
                         widthDimension: .fractionalWidth(1),
                         heightDimension: .absolute(70)
                     ),
-                    subitem: item,
+                    repeatingSubitem: item,
                     count: 5
                 )
                 group.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0)

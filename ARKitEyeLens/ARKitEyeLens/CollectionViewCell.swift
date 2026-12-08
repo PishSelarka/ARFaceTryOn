@@ -2,7 +2,7 @@
 //  CollectionViewCell.swift
 //  ARKitEyeLens
 //
-//  Created by MI-161 on 19/03/24.
+//  Created by Piyush Selarka on 19/03/24.
 //
 
 import UIKit

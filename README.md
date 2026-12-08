@@ -1,19 +1,12 @@
 # ARKit try to wear glasses, lipstick, eye lenses, and a mustache
 
-<a href="https://docs.swift.org/swift-book/" style="pointer-events: stroke;" target="_blank">
-<img src="https://img.shields.io/badge/swift-5.0-brightgreen">
-</a>
-<a href="https://developer.apple.com/ios/" style="pointer-events: stroke;" target="_blank">
-<img src="https://img.shields.io/badge/platform-iOS-red">
-</a>
-<a href="https://www.codacy.com?utm_source=github.com&amp;utm_medium=referral&amp;utm_content=nikunjprajapati95/Reading-Animation&amp;utm_campaign=Badge_Grade"><img src="https://app.codacy.com/project/badge/Grade/44b16d6ddb96446b875d38bf2ec89b11"/></a>
-<a href="https://github.com/nikunjprajapati95/Reading-Animation/blob/main/LICENSE" style="pointer-events: stroke;" target="_blank">
-<img src="https://img.shields.io/badge/licence-MIT-orange">
-</a>
-<p></p> 
+<a href="https://docs.swift.org/swift-book/" target="_blank"><img src="https://img.shields.io/badge/swift-5-brightgreen"></a>
+<a href="https://developer.apple.com/ios/" target="_blank"><img src="https://img.shields.io/badge/platform-iOS%2017%2B-red"></a>
+<a href="https://developer.apple.com/augmented-reality/arkit/" target="_blank"><img src="https://img.shields.io/badge/ARKit-face%20tracking-blue"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-orange"></a>
+<p></p>
 
-This repository is dedicated to utilizing the capabilities of Apple's ARKit framework to enable users to try on glasses, lipstick, eye lenses, and mustache virtually. By leveraging AR technology, this project offers an immersive experience, allowing users to see how different styles of glasses, lipstick, eye lenses, and mustache look on their faces in real-time. This repository includes code and resources for implementing face tracking, rendering 3D glasses 👓
-, lipstick 💄, eye lenses 👀, and mustache 👨🏻 models onto the user's face, and providing a user-friendly interface for exploring various options to try on the face.
+This repository uses Apple's ARKit framework to let users try on glasses, lipstick, eye lenses and a mustache virtually. It uses face tracking to place each item on the user's face in real time, so they can see how different styles look on them. It includes code and resources for face tracking, rendering glasses 👓, lipstick 💄, eye lenses 👀 and mustache 👨🏻 models on the face, and an easy interface for browsing the options.
 
 ## Preview
 
@@ -21,16 +14,37 @@ This repository is dedicated to utilizing the capabilities of Apple's ARKit fram
 | :------ | :----- | :------- | :------- |
 | <video src="https://github.com/user-attachments/assets/17142792-14f9-4191-b983-f0335957dbba" width="300"/> | <video src="https://github.com/user-attachments/assets/dac8294b-525f-424d-ab7c-dad2357397ff" width="300"/> | <video src="https://github.com/user-attachments/assets/6d3a959f-0016-4bba-9a9e-1b2665e03b91" width="300"/> | <video src="https://github.com/user-attachments/assets/95532958-9734-4099-8bf0-0720a1b910c2" width="300"/> |
 
+## Projects
 
-### Requirements ⚙️
-- Xcode 14.x or later
-- An ARKit-compatible device running iOS 13 or later
-- A device with an A9 chip or newer for high-quality AR experiences
+| Project | What it does | Highlights |
+| :------ | :----------- | :--------- |
+| **ARKitWearGlassesOnFace** | Try on 9 pairs of glasses | Wink your left eye to open the glasses picker and your right eye for fit controls; raise your eyebrows for a random pair; nudge position, depth and size |
+| **ARKitEyeLens** | Coloured contact lenses | Lens images follow `ARFaceAnchor.leftEyeTransform` / `rightEyeTransform` as your eyes move |
+| **ARLipStickOnLips** | 10+ lipstick shades | A lip-shaped texture on `ARSCNFaceGeometry`, tinted with a multiply material; shades loaded from JSON |
+| **ARKitMustache** | Three mustache styles | SceneKit `.scn` models attached to the face node, switched with a segmented control |
 
-For supported face-tracking features, see Apple’s [ARFaceAnchor documentation](https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapelocation).
+Each folder is a separate Xcode project. Open the `.xcodeproj` and run it on a device.
+
+## Requirements ⚙️
+- Xcode 16 or later
+- iOS 17 or later
+- An iPhone or iPad with a **TrueDepth camera** (Face ID). The apps show a message on devices without one.
+
+For supported face-tracking features, see Apple's [ARFaceAnchor documentation](https://developer.apple.com/documentation/arkit/arfaceanchor/blendshapelocation).
+
+## Recent updates 🛠
+- Replaced the deprecated `NSCollectionLayoutGroup.horizontal(layoutSize:subitem:count:)` with `repeatingSubitem:` and the deprecated `Scanner.scanHexInt64(_:)` with direct hex parsing. All four projects now build with no warnings on the latest Xcode.
+- **Glasses:** wink and eyebrow gestures fire once per gesture instead of every frame (holding a wink used to make the panel flicker), and tracking is limited to one face because there's one glasses model.
+- **Eye lenses:** no longer crashes on devices without a TrueDepth camera, and lens images load with `UIImage(named:)` instead of `#imageLiteral` with a variable.
+- **Lipstick:** tracks one face, so the selected shade always applies to the visible mask; removed a force unwrap.
+- **Mustache:** the `.scn` scene loads once and is cloned per style; the AR session now pauses when the screen goes away.
+- Deployment target raised to iOS 17 across all projects.
 
 ## Overview 📕
-Augmented reality enables users to interact with virtual 3D content in the real world. Creating a convincing AR experience requires thoughtful interface design, accurate face tracking, and well-designed 3D assets. Use these examples to explore ARKit face-tracking techniques and build immersive, intuitive virtual try-on experiences.
+Augmented reality lets users interact with virtual 3D content in the real world. A convincing AR experience needs thoughtful interface design, accurate face tracking and well-designed 3D assets. Use these examples to explore ARKit face-tracking techniques and build immersive, intuitive virtual try-on experiences.
 
-## Portfolio
-https://pishselarka.github.io/
+## Author
+**Piyush Selarka**. Portfolio: https://pishselarka.github.io/
+
+## License
+MIT. See [LICENSE](LICENSE).

@@ -2,7 +2,7 @@
 //  GlassesCollectionViewCell.swift
 //  ARKitWearGlassesOnFace
 //
-//  Created by MI-161 on 01/03/24.
+//  Created by Piyush Selarka on 01/03/24.
 //
 
 import UIKit

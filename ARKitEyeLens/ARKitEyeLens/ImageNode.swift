@@ -2,7 +2,7 @@
 //  ImageNode.swift
 //  ARKitEyeLens
 //
-//  Created by MI-161 on 19/03/24.
+//  Created by Piyush Selarka on 19/03/24.
 //
 
 import SceneKit
@@ -10,7 +10,7 @@ import SceneKit
 final class ImageNode: SCNNode {
     init(width: CGFloat,
          height: CGFloat,
-         image: UIImage) {
+         image: UIImage?) {
 
         super.init()
         let plane = SCNPlane(width: width, height: height)

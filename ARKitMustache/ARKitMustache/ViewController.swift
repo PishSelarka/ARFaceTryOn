@@ -2,7 +2,7 @@
 //  ViewController.swift
 //  ARKitMustache
 //
-//  Created by MI-161 on 30/07/24.
+//  Created by Piyush Selarka on 30/07/24.
 //
 
 import UIKit
@@ -13,12 +13,23 @@ class ViewController: UIViewController {
     @IBOutlet weak var scnView: ARSCNView!
     
     private var currentFaceNode: SCNNode?
+    /// Loaded once; each style clones its nodes from here.
+    private lazy var mustacheScene = SCNScene(named: "mustache.scn")
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         setupUI()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
         setupARSession()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        scnView.session.pause()
     }
     
     private func setupUI() {
@@ -45,12 +56,9 @@ class ViewController: UIViewController {
     private func updateMustache(style: String) {
         guard let faceNode = currentFaceNode else { return }
         
-        // Remove existing mustache nodes
-        faceNode.enumerateChildNodes { (node, stop) in
-            if node.name?.contains("Mustache") ?? false {
-                node.removeFromParentNode()
-            }
-        }
+        // Remove existing mustache nodes (collect first, so we don't mutate while enumerating)
+        faceNode.childNodes(passingTest: { node, _ in node.name == "Mustache" })
+            .forEach { $0.removeFromParentNode() }
         addMustache(to: faceNode, style: style)
     }
     
@@ -96,11 +104,10 @@ extension ViewController: ARSCNViewDelegate {
     
     // Responsible for loading mustache from .scn file
     private func createMustacheNode(named nodeName: String) -> SCNNode? {
-        guard let mustacheScene = SCNScene(named: "mustache.scn"),
-              let mustacheNode = mustacheScene.rootNode.childNode(withName: nodeName, recursively: true) else {
+        guard let mustacheNode = mustacheScene?.rootNode.childNode(withName: nodeName, recursively: true) else {
             NSLog("Failed to load the node: \(nodeName) from mustache.scn")
             return nil
         }
-        return mustacheNode
+        return mustacheNode.clone()
     }
 }
